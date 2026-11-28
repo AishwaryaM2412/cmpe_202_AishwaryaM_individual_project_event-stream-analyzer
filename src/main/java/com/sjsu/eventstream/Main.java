@@ -26,9 +26,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Command-line entry point. 
- * This class is intentionally thin: it wires the strategies together (which {@link InputReader},
- * which {@link OutputWriter},
+ * Command-line entry point. This class is intentionally thin: it wires the
+ * strategies together (which {@link InputReader}, which {@link OutputWriter},
  * which classifiers go in the chain) and drives the pipeline
  * read -> classify -> aggregate -> write. None of the actual parsing,
  * classification, or aggregation logic lives here - that separation is what
@@ -41,7 +40,7 @@ public final class Main {
         System.exit(exitCode);
     }
 
-    //Package-private so tests can call it directly without forking a JVM
+    /** Package-private so tests can call it directly without forking a JVM. */
     static int run(String[] args) {
         CliArgs cliArgs;
         try {
@@ -83,18 +82,23 @@ public final class Main {
             for (ParsedLine line : parsedLines) {
                 Optional<Record> classified = classifierChain.classify(line);
                 if (classified.isEmpty()) {
-                    continue; // malformed/unrecognized line - skip silently
+                    continue; // malformed / unrecognized line - skip silently
                 }
                 // This instanceof dispatch is the one place the pipeline has to know
                 // about concrete record types, because it's handing each list to a
                 // type-specific Strategy (Aggregator<T>). Adding Network Logs means
                 // adding one more branch here plus one new classifier/aggregator pair -
                 // no existing branch changes.
-                switch (classified.get()) {
-                    case SensorReading sr -> sensorReadings.add(sr);
-                    case DeviceEvent de -> deviceEvents.add(de);
-                    case AccessRecord ar -> accessRecords.add(ar);
-                    default -> { /* unreachable with the current classifier set */ }
+                // (Plain instanceof pattern matching - stable since Java 16 - rather than
+                // a pattern-matching switch, which is still a preview feature before Java 21
+                // and would otherwise fail to compile under --release 17.)
+                Record record = classified.get();
+                if (record instanceof SensorReading sr) {
+                    sensorReadings.add(sr);
+                } else if (record instanceof DeviceEvent de) {
+                    deviceEvents.add(de);
+                } else if (record instanceof AccessRecord ar) {
+                    accessRecords.add(ar);
                 }
             }
         } catch (IOException e) {
@@ -122,7 +126,7 @@ public final class Main {
         return 0;
     }
 
-    //Tiny hand-rolled CLI parser - no need for a third-party args library at this scale
+    /** Tiny hand-rolled CLI parser - no need for a third-party args library at this scale. */
     record CliArgs(Path inputFile, Path outputDir) {
 
         static CliArgs parse(String[] args) throws CliError {

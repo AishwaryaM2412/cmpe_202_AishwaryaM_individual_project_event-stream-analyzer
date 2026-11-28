@@ -16,11 +16,16 @@ public final class JsonPrinter {
     }
 
     private void write(JsonValue value, StringBuilder sb, int depth) {
-        switch (value) {
-            case JsonObject obj -> writeObject(obj, sb, depth);
-            case JsonArray arr -> writeArray(arr, sb, depth);
-            case JsonNumberLiteral num -> sb.append(num.literal());
-            case JsonStringValue str -> writeEscapedString(str.value(), sb);
+        // Plain instanceof pattern matching (stable since Java 16) rather than a
+        // pattern-matching switch, which is only a preview feature before Java 21.
+        if (value instanceof JsonObject obj) {
+            writeObject(obj, sb, depth);
+        } else if (value instanceof JsonArray arr) {
+            writeArray(arr, sb, depth);
+        } else if (value instanceof JsonNumberLiteral num) {
+            sb.append(num.literal());
+        } else if (value instanceof JsonStringValue str) {
+            writeEscapedString(str.value(), sb);
         }
     }
 
