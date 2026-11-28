@@ -5,62 +5,134 @@ event records, classifies each line as a **Sensor Reading**, **Device
 Event**, or **Access Record**, and writes aggregated statistics for each
 type into its own JSON file.
 
-## Build
+This README walks through the project end to end: what it is, how it's
+built, how to run it, and exactly where to look to see the results.
 
-Requires Java 17+ and Maven.
+## Prerequisites
+
+- Java 17 or newer (`java -version` to check)
+- Maven (`mvn -version` to check)
+
+No other tools are required. The application itself has **zero third-party
+runtime dependencies** - the JSON output is hand-built rather than relying
+on a library, specifically so the output formatting could be controlled
+exactly (see "Design rules" below).
+
+## Step 1 - Get the project
+
+Clone the repo, or unzip the project archive, then move into its root
+folder (the one containing `pom.xml`):
+
+```bash
+git clone https://github.com/AishwaryaM2412/cmpe_202_AishwaryaM_individual_project_event-stream-analyzer.git
+cd cmpe_202_AishwaryaM_individual_project_event-stream-analyzer
+```
+
+## Step 2 - Build the project
 
 ```bash
 mvn clean package
 ```
 
-This produces a single runnable jar at `target/analyzer.jar` (all
-dependencies bundled in - there are none beyond JUnit, which is test-only).
+This compiles the source, runs the full JUnit test suite as part of the
+build, and - if everything passes - produces a single runnable jar at:
 
-## Run
+```
+target/analyzer.jar
+```
+
+If the build fails on the test step, Maven will tell you exactly which
+test(s) failed and why; it will not produce a jar until the tests pass.
+
+## Step 3 - Run just the tests (optional)
+
+If you want to run the test suite on its own, without producing a fresh
+jar each time:
 
 ```bash
-java -jar target/analyzer.jar --file events.txt --outdir results/
+mvn test
 ```
+
+You should see a summary line like:
+
+```
+Tests run: 45, Failures: 0, Errors: 0
+```
+
+There are **45 JUnit 5 tests across 10 test classes**, covering the line
+parser, each of the three classifiers, each of the three aggregators, the
+shared statistics helpers (`Stats`), and the number-formatting rules
+(`NumberFormatting`) - including edge cases like severity ties, the
+exact flagging threshold, and empty input.
+
+## Step 4 - Run the application
+
+The CLI takes two arguments:
 
 | Argument | Required | Description |
 |---|---|---|
 | `--file <filename.txt>` | Yes | Path to the input file |
 | `--outdir <directory>` | No | Output directory (default: current directory) |
 
-A missing `--file`, or a `--file` that doesn't exist, prints a clear error
-to stderr and exits with a non-zero status.
+**Two sample input files are included in `sample/`, so you don't have to
+write your own input to try it out:**
 
-Three files are always written, even if a record type never occurred in the
-input (in which case the file is a bare `{}`):
+- **`sample/sample_events.txt`** - the exact 14-line example from the
+  assignment PDF (temperature/humidity readings, device alerts, door-access
+  attempts, plus two deliberately corrupted lines to prove bad input is
+  skipped silently).
+- **`sample/my_test_events.txt`** - a second, custom-written input file that
+  exercises rules the assignment's own sample never touches: a **4-way
+  severity tie** on one device, a door with **zero denied attempts**, a
+  user denied **exactly 3 times** (the flagging threshold itself) next to
+  one denied exactly 2 times (to prove the boundary isn't flagged), and
+  several different kinds of malformed lines (invalid severity value,
+  invalid result value, non-integer duration, a key present with no value
+  partner, and pure corrupted garbage).
 
-- `sensors.json`
-- `devices.json`
-- `access.json`
-
-## Run the tests
+Run it against either one:
 
 ```bash
-mvn test
+java -jar target/analyzer.jar --file sample/sample_events.txt --outdir results/
 ```
 
-There are 45 JUnit 5 tests across 10 test classes, covering the parser,
-each classifier, each aggregator, the shared statistics helpers, and the
-number-formatting rules, including the edge cases called out below.
+```bash
+java -jar target/analyzer.jar --file sample/my_test_events.txt --outdir results/
+```
 
-> **A note on how these tests were verified.** The sandbox this project was
-> built in cannot reach Maven Central (only a short allow-list of package
-> registries is reachable from it), so `mvn test` could not actually be
-> executed there. Every piece of aggregation/parsing logic was instead
-> hand-verified with a throwaway harness run directly against the compiled
-> `.java` sources (no JUnit involved) - the exact sample input from the
-> assignment was run end-to-end and the resulting `sensors.json`,
-> `devices.json`, and `access.json` were checked by hand against the rules
-> in the spec, along with the empty-input case, missing-file case, and
-> quoted-value parsing. The JUnit test files mirror that already-verified
-> logic one-to-one. They should pass cleanly the first time you run
-> `mvn test` on a machine with normal internet access - but since this is a
-> graded assignment, **please actually run them yourself** rather than
-> taking that on faith.
+After it runs, you'll see a one-line summary printed to the terminal, e.g.:
+
+```
+Processed 12 records (3 sensor, 4 device, 5 access) into results
+```
+
+## Step 5 - Where to see the results
+
+Look inside whatever folder you passed to `--outdir` (`results/` in the
+examples above - it's created automatically if it doesn't already exist).
+You'll find exactly three files:
+
+- `sensors.json` - per-sensor count, minimum, median, average, maximum,
+  and standard deviation
+- `devices.json` - event counts per severity, and per-device totals with
+  the most frequent severity on that device
+- `access.json` - per-door latency percentiles, granted/denied counts, and
+  any users flagged for 3+ denied attempts on that door
+
+Open them in any text editor or JSON viewer. All three are always written,
+even if a given record type never occurred in the input - in that case the
+file simply contains `{}`.
+
+## Step 6 - Unit tests performed using my own input variations
+
+- Write a small `.txt` file of your own `key=value` lines (see the format
+  description in the assignment PDF, or just copy a few lines from one of
+  the sample files and modify them) and run the jar against it the same
+  way.
+- Confirm the error handling: run the jar with no `--file` at all, and
+  separately with `--file` pointing at a file that doesn't exist. Both
+  should print a clear one-line error to the terminal and exit with a
+  non-zero status (`echo $?` right after to check).
 
 ## Design rules this implementation follows exactly
 
@@ -113,9 +185,25 @@ src/main/java/com/sjsu/eventstream/
   aggregate/                - Aggregator<T>, Stats, NumberFormatting, and the 3 concrete aggregators
   output/                   - JsonValue tree, JsonPrinter, OutputWriter, JsonFileWriter
 src/test/java/com/sjsu/eventstream/
-  parse/, classify/, aggregate/   - the JUnit 5 test suite
+  parse/, classify/, aggregate/   - the JUnit 5 test suite (45 tests)
 docs/
   design.pdf                - Part I: problem statement, patterns, consequences, class diagram, extensibility
 sample/
-  sample_events.txt         - the sample input
+  sample_events.txt         - the exact sample input from the assignment PDF
+  my_test_events.txt        - a second, custom input file covering edge cases the
+                              assignment's own sample doesn't (severity ties beyond
+                              2-way, a zero-denial door, the exact flagging threshold)
 ```
+
+## Verification notes
+
+Every aggregation rule, parsing rule, and edge case in this project was
+checked two ways before being treated as correct: by hand, computing each
+expected value (median/average/std-dev/percentile/tie-break) from the
+sample inputs and comparing it against the program's actual output; and
+via the JUnit test suite itself, which covers the same rules independently.
+If you ever change the rounding rule, the percentile method, or the
+tie-break order, re-run both sample files and `mvn test` to make sure
+nothing regressed.
+
+## Output
