@@ -123,17 +123,6 @@ Open them in any text editor or JSON viewer. All three are always written,
 even if a given record type never occurred in the input - in that case the
 file simply contains `{}`.
 
-## Step 6 - Try it on your own input, and try breaking it
-
-- Write a small `.txt` file of your own `key=value` lines (see the format
-  description in the assignment PDF, or just copy a few lines from one of
-  the sample files and modify them) and run the jar against it the same
-  way.
-- Confirm the error handling: run the jar with no `--file` at all, and
-  separately with `--file` pointing at a file that doesn't exist. Both
-  should print a clear one-line error to the terminal and exit with a
-  non-zero status (`echo $?` right after to check).
-
 ## Constraints and Hints compliance (from the assignment PDF)
 
 The assignment's "Constraints and Hints" section lists six specific rules.
@@ -148,7 +137,7 @@ doesn't have to go hunting:
 | 50th percentile (nearest-rank) and median may legitimately differ for even N | True by construction here: `percentile()` and `median()` are two independent methods, each described separately above. This is intentional, not a bug. |
 | Population standard deviation (divide by N); round all decimal outputs to 1 decimal place | `aggregate/Stats.populationStdDev(values, mean)` divides by `values.size()` (N), never N-1. Rounding to 1 decimal is centralized in `aggregate/NumberFormatting`, applied to every decimal output (`minimum`, `median`, `average`, `maximum`, `std_dev`) - see the Number formatting rule below for the one documented nuance (`std_dev` always keeps its decimal digit). |
 | Keep parsing, classification, aggregation, and output as separate responsibilities | Enforced as four separate Java packages, each behind its own interface: `parse/` (`InputReader`), `classify/` (`Classifier`), `aggregate/` (`Aggregator<T>`), `output/` (`OutputWriter`). None of them import each other's concrete implementations. |
-| Provide a README.md with build and run instructions | This file - see Steps 1-6 above. |
+| Provide a README.md with build and run instructions | This file - see Steps 1-5 above. |
 
 ## Design rules this implementation follows exactly
 
