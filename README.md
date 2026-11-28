@@ -117,5 +117,5 @@ src/test/java/com/sjsu/eventstream/
 docs/
   design.pdf                - Part I: problem statement, patterns, consequences, class diagram, extensibility
 sample/
-  sample_events.txt         - the exact sample input from the assignment PDF
+  sample_events.txt         - the sample input
 ```
