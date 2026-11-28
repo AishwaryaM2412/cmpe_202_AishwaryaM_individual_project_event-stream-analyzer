@@ -205,5 +205,3 @@ via the JUnit test suite itself, which covers the same rules independently.
 If you ever change the rounding rule, the percentile method, or the
 tie-break order, re-run both sample files and `mvn test` to make sure
 nothing regressed.
-
-## Output
