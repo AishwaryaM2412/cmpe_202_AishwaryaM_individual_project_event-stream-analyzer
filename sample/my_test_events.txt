@@ -1,0 +1,22 @@
+ts=2024-06-01T09:00:00Z sensor=temperature_celsius device=thermostat-05 reading=19.8
+ts=2024-06-01T09:00:05Z sensor=temperature_celsius device=thermostat-05 reading=20.2
+ts=2024-06-01T09:00:10Z sensor=temperature_celsius device=thermostat-05 reading=20.2
+ts=2024-06-01T09:00:15Z sensor=co2_ppm device=air-03 reading=410
+ts=2024-06-01T09:00:20Z severity=INFO device=panel-01 msg="Boot complete"
+ts=2024-06-01T09:00:25Z severity=WARN device=panel-01 msg="Battery low"
+ts=2024-06-01T09:00:30Z severity=ERROR device=panel-01 msg="Sensor offline"
+ts=2024-06-01T09:00:35Z severity=CRITICAL device=panel-01 msg="Fire alarm triggered"
+ts=2024-06-01T09:00:40Z user=user-11 door=door-C result=GRANTED duration_ms=15
+ts=2024-06-01T09:00:45Z user=user-11 door=door-C result=GRANTED duration_ms=16
+ts=2024-06-01T09:00:50Z user=user-99 door=door-D result=DENIED duration_ms=40
+ts=2024-06-01T09:00:55Z user=user-99 door=door-D result=DENIED duration_ms=42
+ts=2024-06-01T09:01:00Z user=user-99 door=door-D result=DENIED duration_ms=50
+ts=2024-06-01T09:01:05Z user=user-21 door=door-D result=DENIED duration_ms=20
+ts=2024-06-01T09:01:10Z user=user-21 door=door-D result=DENIED duration_ms=22
+ts=2024-06-01T09:01:15Z sensor=temperature_celsius reading=notanumber device=thermostat-05
+ts=2024-06-01T09:01:20Z severity=FATAL device=panel-01 msg="Invalid severity level"
+ts=2024-06-01T09:01:25Z user=user-55 door=door-C result=MAYBE duration_ms=19
+ts=2024-06-01T09:01:30Z user=user-55 door=door-C result=GRANTED duration_ms=notaninteger
+ts=2024-06-01T09:01:35Z sensor=humidity_percent
+ts=2024-06-01T09:01:40Z %%%GARBLED%%% !!! corrupted
+ts=2024-06-01T09:01:45Z

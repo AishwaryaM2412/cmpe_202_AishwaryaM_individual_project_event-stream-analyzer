@@ -1,0 +1,14 @@
+{
+  "by_severity": {
+    "INFO": 1,
+    "WARN": 1,
+    "ERROR": 1,
+    "CRITICAL": 1
+  },
+  "by_device": {
+    "panel-01": {
+      "total": 4,
+      "most_frequent_severity": "CRITICAL"
+    }
+  }
+}
