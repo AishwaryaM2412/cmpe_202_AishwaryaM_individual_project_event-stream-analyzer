@@ -193,6 +193,8 @@ src/test/java/com/sjsu/eventstream/
   parse/, classify/, aggregate/   - the JUnit 5 test suite (45 tests)
 docs/
   design.pdf                - Part I: problem statement, patterns, consequences, class diagram, extensibility
+  design.md                 - source markdown design.pdf is generated
+  class_diagram.png         - the rendered class diagram embedded in design.pdf
 sample/
   sample_events.txt         - the exact sample input from the assignment PDF
   my_test_events.txt        - a second, custom input file covering edge cases the
