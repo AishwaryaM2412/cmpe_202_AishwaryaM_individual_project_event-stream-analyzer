@@ -161,6 +161,15 @@ doesn't have to go hunting:
 - **Severity tie-break** (`most_frequent_severity`): when two or more
   severities on a device are tied for the highest count, the higher
   severity wins. Order, highest to lowest: `CRITICAL > ERROR > WARN > INFO`.
+- **`by_severity` only lists severities that occurred**: the assignment's
+  worked example happens to show all four levels (`CRITICAL`, `ERROR`,
+  `WARN`, `INFO`) because its sample data contains all four - the spec text
+  itself never requires zero-padding a severity that didn't occur. This
+  implementation follows the same "only show what's present" rule used
+  everywhere else in the output (`sensors.json` only lists sensors that
+  appeared; `by_device` only lists devices that appeared), so a severity
+  with zero events in the input is simply omitted from `by_severity` rather
+  than appearing as `0`.
 - **Malformed/corrupted lines**: skipped silently, processing continues.
 - **Empty record type**: still writes the output file, containing `{}`.
 
